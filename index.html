@@ -1,0 +1,522 @@
+html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Каталог плат | ЭЛКУС — зелёное свечение, динамические таблицы</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0c0f14;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            color: #eef2f5;
+            line-height: 1.45;
+            padding: 2rem 1.5rem;
+            position: relative;
+        }
+
+        /* мягкое общее свечение по краям */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: radial-gradient(circle at 20% 30%, rgba(70, 180, 70, 0.08), transparent 60%);
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #11161f;
+            border-radius: 2rem;
+            box-shadow: 0 25px 40px -12px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(80, 180, 80, 0.2), 0 0 12px rgba(60, 200, 60, 0.2);
+            overflow: hidden;
+            backdrop-filter: blur(0px);
+            position: relative;
+            z-index: 2;
+            transition: box-shadow 0.2s ease;
+        }
+
+        /* хедер: светлее, зелёный акцент */
+        .hero {
+            background: linear-gradient(135deg, #121a24 0%, #0e131c 100%);
+            padding: 2rem 2rem 1.8rem;
+            border-bottom: 1px solid #2a4230;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, #ffffff 30%, #b8f0b0 80%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hero h1 span {
+            background: #1f2e28;
+            padding: 4px 14px;
+            font-size: 1rem;
+            border-radius: 60px;
+            font-weight: 500;
+            color: #b3f0a5;
+            border-left: 2px solid #3cba54;
+            border-right: 2px solid #3cba54;
+        }
+
+        .hero p {
+            color: #c0d0cf;
+            margin-top: 0.5rem;
+            border-left: 3px solid #4caf50;
+            padding-left: 1rem;
+            font-size: 0.95rem;
+            text-shadow: 0 0 2px rgba(80,200,80,0.2);
+        }
+
+        /* навигация — тёмная с зелёным ховером и свечением */
+        .cat-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            background: #0c1119;
+            border-bottom: 1px solid #25382a;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            backdrop-filter: blur(12px);
+        }
+
+        .cat-link {
+            background: #18212b;
+            color: #e2f0e0;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            border: 1px solid #2f4a34;
+            cursor: pointer;
+            user-select: none;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .cat-link:hover {
+            background: #2b5e2f;
+            color: white;
+            border-color: #86e086;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(60, 180, 60, 0.3);
+        }
+
+        /* активный раздел — зелёное свечение */
+        .cat-link.active-section {
+            background: #2e6b2e;
+            border-color: #a0f0a0;
+            color: white;
+            box-shadow: 0 0 12px rgba(70, 200, 70, 0.5), inset 0 0 2px rgba(255,255,240,0.6);
+        }
+
+        /* динамическая область со свечением */
+        .dynamic-table-area {
+            margin: 1rem 1.5rem 1.8rem 1.5rem;
+            background: #0f151e;
+            border-radius: 1.6rem;
+            overflow: hidden;
+            box-shadow: 0 10px 25px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(70, 200, 70, 0.2);
+            transition: box-shadow 0.2s;
+        }
+
+        .dynamic-table-area:hover {
+            box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(100, 230, 100, 0.4), 0 0 14px rgba(80, 210, 80, 0.3);
+        }
+
+        .section-title {
+            padding: 1.2rem 1.5rem 0.6rem 1.5rem;
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: #0c121c;
+            border-bottom: 2px solid #2c5436;
+            margin: 0;
+            color: #ecfff0;
+            letter-spacing: -0.2px;
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        .section-title small {
+            font-size: 0.8rem;
+            font-weight: normal;
+            color: #a0d8a0;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 560px;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem 1rem;
+            background: #0d1622;
+            color: #ccffcc;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #2f5a38;
+            text-shadow: 0 0 2px rgba(0,30,0,0.3);
+        }
+
+        td {
+            padding: 0.9rem 1rem;
+            border-bottom: 1px solid #1f2e28;
+            color: #f0f7f0;
+            background-color: #0f1622;
+        }
+
+        tr:hover td {
+            background-color: #1a2d28;
+            transition: 0.1s;
+            text-shadow: 0 0 1px rgba(200,255,200,0.3);
+        }
+
+        .footnote {
+            background: #0b111a;
+            padding: 0.8rem 1.5rem;
+            font-size: 0.7rem;
+            color: #b0dfb0;
+            border-top: 1px solid #2b4a30;
+            font-family: monospace;
+            letter-spacing: 0.3px;
+        }
+
+        @media (max-width: 780px) {
+            body { padding: 0.8rem; }
+            .dynamic-table-area { margin: 1rem 0.8rem; }
+            th, td { padding: 0.7rem 0.8rem; font-size: 0.75rem; }
+            .hero h1 { font-size: 1.4rem; }
+            .cat-nav { padding: 0.8rem 1rem; }
+        }
+
+        /* белые акценты и зелёные скроллы */
+        ::-webkit-scrollbar {
+            height: 5px;
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1f2a28;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4cae4c;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="hero">
+        <h1>
+            📡 Каталог плат и модулей 
+            <span>ELCUS</span>
+        </h1>
+        <p>Современные решения для MIL-STD-1553B, ARINC 429, CAN, Ethernet, RS232/485, одноплатные компьютеры, резольверы и оборудование связи — наведите на раздел, чтобы сменить таблицу. Зелёное свечение, светлая эстетика.</p>
+    </div>
+
+    <!-- меню навигации, все пункты с data-section -->
+    <div class="cat-nav" id="dynamicNav">
+        <div class="cat-link" data-section="mil1553">MIL‑STD‑1553B</div>
+        <div class="cat-link" data-section="arinc429">ARINC 429</div>
+        <div class="cat-link" data-section="can">CAN‑BUS</div>
+        <div class="cat-link" data-section="singleboard">Одноплатные ПК</div>
+        <div class="cat-link" data-section="ethernet">Ethernet</div>
+        <div class="cat-link" data-section="rs232">RS232/485</div>
+        <div class="cat-link" data-section="io">Ввод/Вывод</div>
+        <div class="cat-link" data-section="resolver">Резольверы</div>
+        <div class="cat-link" data-section="accessories">Аксессуары</div>
+        <div class="cat-link" data-section="retranslators">Ретрансляторы 1553B</div>
+        <div class="cat-link" data-section="indicators">Индикаторы/Терминалы</div>
+    </div>
+
+    <!-- динамическая область: заголовок, таблица, примечание -->
+    <div class="dynamic-table-area" id="dynamicTableArea">
+        <div class="section-title" id="dynamicTitle">
+            🚀 MIL-STD-1553B &nbsp; <small>платы сопряжения</small>
+        </div>
+        <div class="table-wrapper" id="dynamicTableWrapper">
+            <!-- сюда рендерится таблица через JS -->
+        </div>
+        <div class="footnote" id="dynamicFootnote">
+            * КК — контроллер канала; ОУ — оконечное устройство; МТ — монитор канала.
+        </div>
+    </div>
+</div>
+
+<script>
+    // ------------------ ПОЛНЫЙ КАТАЛОГ (скопировано с исходной структуры + ретрансляторы/индикаторы) ----------
+    const sectionsCatalog = {
+        mil1553: {
+            title: "🚀 MIL-STD-1553B &nbsp; <small>платы сопряжения</small>",
+            headers: ["Плата", "Шина", "КК", "ОУ", "МТ", "Число каналов", "Резерв.", "Конструктив"],
+            rows: [
+                ["TAM1", "ISA-16/8", "+", "+", "+", "1", "+", "33x41 мм"],
+                ["МПК-МКИО-ARINC-РК", "PCI Express x1", "+", "+", "+", "4", "+", "3U OpenVPX"],
+                ["TA1-XMC4", "PCI Express x1", "+", "+", "+", "4", "+", "XMC"],
+                ["TA1-MPE2", "PCI Express x1", "+", "+", "+", "1(2)", "+", "PCI Express Mini Card"],
+                ["TA1-PE2", "PCI Express x1", "+", "+", "+", "2", "+", "IBM PC"],
+                ["TA1-PE4", "PCI Express x1", "+", "+", "+", "4", "+", "IBM PC"],
+                ["TA1-PE-32RT", "PCI Express x1", "-", "32", "-", "1", "+", "IBM PC"],
+                ["TA1-USB", "USB", "+", "+", "+", "1", "+", "30x50x100 мм"],
+                ["TA1-3U-CPCIS", "CompactPCI-Serial", "+", "+", "+", "4", "+", "Евромеханика 3U"],
+                ["TA1-3U-CPCI", "CompactPCI", "+", "+", "+", "4", "+", "Евромеханика 3U"],
+                ["TA1-3U-CPCI-H", "CompactPCI", "+", "+", "+", "2", "+", "Евромеханика 3U"],
+                ["TA1-3U-CPCI-R", "CompactPCI", "+", "+", "+", "4", "+", "Евромеханика 3U"],
+                ["TA1-6U-CPCI", "CompactPCI", "+", "+", "+", "4", "+", "Евромеханика 6U"],
+                ["TA1-PCI", "PCI", "+", "+", "+", "1", "+", "IBM PC"],
+                ["TA1-PCI-32RT", "PCI", "-", "32", "-", "1", "+", "IBM PC"],
+                ["TA1-PCI4", "PCI", "+", "+", "+", "4", "+", "IBM PC"],
+                ["TA1-104PCI", "PCI", "+", "+", "+", "2", "+", "PC/104-Plus"],
+                ["TA1-104PE", "PCI-Express x1", "+", "+", "+", "4", "+", "PCI/104-Express"],
+                ["TA1-PMC2", "PCI", "+", "+", "+", "2", "+", "PMC"],
+                ["TA1-BV6", "VME", "+", "+", "+", "4", "+", "Евромеханика 6U"],
+                ["TA1-PC", "ISA-16", "+", "+", "+", "1", "+", "IBM PC"],
+                ["TA1-104", "ISA-16", "+", "+", "+", "2", "+", "PC/104"],
+                ["TA1-104ISA-04", "ISA-16", "+", "+", "+", "4", "+", "PC/104"],
+                ["TA1-IP", "ISA-16", "+", "+", "+", "1", "+", "IndustryPack"],
+                ["TA1-MP", "ISA-8", "+", "+", "+", "2", "+", "MicroPC"],
+                ["TE1-3U-CPCI", "CompactPCI", "+", "+", "+", "2", "+", "Евромеханика 3U"],
+                ["TE1-6U-CPCI", "CompactPCI", "+", "+", "+", "2", "+", "Евромеханика 6U"],
+                ["TE1-CAN-6U-CPCI", "CompactPCI", "+", "+", "+", "4", "+", "Евромеханика 6U"],
+                ["TE1-PCI", "PCI", "+", "+", "+", "1", "+", "IBM PC"],
+                ["TE1-PCI2", "PCI", "+", "+", "+", "2", "+", "IBM PC"],
+                ["TH1-PCI", "PCI", "+", "+", "+", "1рег", "+", "IBM PC"],
+                ["TV1-PCI", "PCI", "+", "+", "+", "1опт", "+", "IBM PC"],
+                ["TE1-6UV", "VME", "+", "+", "+", "4", "+", "Евромеханика 6U"],
+                ["TE1-TSV", "VME", "+", "+", "+", "4", "+", "Евромеханика 6U"],
+                ["TX1-BV", "VME", "+", "+", "+", "2", "+", "Евромеханика 6U"],
+                ["TX1-BV5", "VME", "+", "+", "+", "2", "+", "Евромеханика 6U"],
+                ["TE1-PC, TX1-PC", "ISA-16", "+", "+", "+", "1", "+", "IBM PC"],
+                ["TE1-104, TX1-104", "ISA-16", "+", "+", "+", "1", "+", "PC/104"],
+                ["TX1-PC2", "ISA-16", "+", "+", "+", "2", "-", "IBM PC"],
+                ["TX1-B", "ISA-16", "+", "+", "+", "2", "+", "Евромеханика 6U"],
+                ["TE1-MP, TX1-MP", "ISA-8", "+", "+", "+", "1", "+", "MicroPC"],
+                ["МПИ-ISA", "ISA-16", "+", "+", "+", "2", "+", "PC/104"],
+                ["АМКО-5М", "ISA-16", "+", "+", "+", "1", "+", "PC/104"],
+                ["ОУ-400", "ИРПР-16", "-", "+", "-", "1", "-", "114 x 74 мм"],
+                ["РОУ-400", "ИРПР-16", "-", "+", "-", "1", "+", "Евромеханика 3U"],
+                ["РОУ-144", "ИРПР-16", "-", "+", "-", "1", "+", "85 x 46 мм"],
+                ["РОУ-144HT", "ИРПР-16", "-", "+", "-", "1", "+", "85 x 46 мм"],
+                ["РОУ-144TA", "ИРПР-16", "-", "+", "-", "1", "+", "85 x 46 мм"],
+                ["РОУ-144SXA", "ИРПР-16", "-", "+", "-", "1", "+", "85 x 46 мм"]
+            ],
+            footnote: "* КК — контроллер канала; ОУ — оконечное устройство; МТ — монитор канала. Полный спектр плат MIL-STD-1553B с зелёной индикацией."
+        },
+        retranslators: {
+            title: "🔄 Ретрансляторы MIL-STD-1553B &nbsp; <small>ретрансляция и разветвление</small>",
+            headers: ["Плата", "Назначение", "Конструктив"],
+            rows: [
+                ["RT-3U", "Резервированный ретранслятор или разветвитель на 3 канала", "Евромех.3U"],
+                ["RT-6U", "Резервированный ретранслятор или разветвитель на 3 канала", "Евромех. 6U"],
+                ["RT-104", "Ретранслятор нерезервированный", "PC/104"],
+                ["RTM-27", "Автономный ретранслятор", "134x90x25мм"],
+                ["RT-3U-27", "Одноканальный ретранслятор с питанием +18...+36В", "Евромех. 3U"],
+                ["БРС-МКО", "Блок ретрансляторов сигналов. 4 независимых канала", "193x156x255мм"],
+                ["RT-1VL", "Преобразователь/ретранслятор витая пара – оптика", "90x95x14мм"],
+                ["RTM-1VL", "Преобразователь/ретранслятор в корпусе", "152x112x33мм"],
+                ["УВОП", "Резервированное устройство волоконно-оптического преобразования", "84х264х326мм"]
+            ],
+            footnote: "Ретрансляторы для построения отказоустойчивых линий MIL-STD-1553B."
+        },
+        arinc429: {
+            title: "✈️ ARINC 429 &nbsp; <small>платы сопряжения</small>",
+            headers: ["Серия / Плата", "Шина", "Входных каналов", "Выходных каналов", "Конструктив"],
+            rows: [
+                ["ECE-0206", "USB", "до 4", "1", "198x95x28мм"],
+                ["VPX429", "PCI Express x1", "до 8", "до 8", "3U OpenVPX"],
+                ["PEX429-1", "PCI Express x1", "до 8", "до 8", "IBM PC"],
+                ["PCI429-3", "PCI", "до 8", "до 8", "IBM PC"],
+                ["PCI429-4", "PCI", "до 16", "до 16", "IBM PC"],
+                ["PCI104-429-1", "PCI", "до 8", "до 4", "PC/104-Plus"],
+                ["CPCI429-1", "CompactPCI", "до 16", "до 8", "Евромеханика 3U"],
+                ["MPC429-3", "ISA-8", "до 6", "до 4", "MicroPC"],
+                ["PC429-3", "ISA-16", "до 8", "до 8", "IBM PC"],
+                ["PC104-429-2", "ISA-16", "до 6", "до 4", "PC/104"]
+            ],
+            footnote: "ARINC 429 — авиационный последовательный интерфейс."
+        },
+        can: {
+            title: "🔄 CAN‑BUS &nbsp; <small>платы сопряжения</small>",
+            headers: ["Плата", "Контроллер", "CAN каналов", "Конструктив"],
+            rows: [
+                ["CAN-200PC", "SJA1000", "2", "IBM PC (ISA-8)"],
+                ["CAN-200PCI", "-", "2", "IBM PC (PCI)"],
+                ["CAN-200PCIE", "-", "2", "IBM PC (PCIe x1)"],
+                ["CAN-200MP", "-", "2", "MicroPC (ISA-8)"],
+                ["CAN-200PC104", "-", "2", "PC/104 (ISA-8)"],
+                ["CAN-200-104PCI", "-", "4", "PC/104Plus (PCI)"],
+                ["CAN-200-6U", "-", "4", "Евромеханика 6U (VME)"]
+            ],
+            footnote: "CAN-BUS интерфейс для промышленных сетей."
+        },
+        singleboard: {
+            title: "🖥️ Одноплатные компьютеры &nbsp; <small>PC/104, евромеханика</small>",
+            headers: ["Плата", "CPU", "Память / Особенности", "Конструктив"],
+            rows: [
+                ["MZF486-104ISA2(-R)", "ZFX86 100 МГц", "512Мб Flash, 64Мб SDRAM, 4xCOM, Ethernet", "PC/104"],
+                ["TA1-SMART", "ZFX86 100 МГц", "2x MIL-1553B, 2 COM, 24 I/O", "PC/104"],
+                ["CAN-167PC104", "XE167FH", "2xCAN, RS232/422, ADC/DAC, MRAM", "PC/104"],
+                ["МЦП-LX800", "AMD Geode LX800 500 МГц", "256Мб SDRAM, VGA, Ethernet, USB", "PC/104-Plus"],
+                ["МЦП-LX800-3U", "AMD Geode LX800", "CPCI, 2x Ethernet, VGA, 3xRS232", "Евромеханика 3U"],
+                ["C167M-3U", "XE167FH", "2xCAN, MIL-STD-1553B, RS232/422", "Евромеханика 3U"],
+                ["MZF486-SMART", "ZFX86", "PCI/ISA мезонин 53x70мм", "мезонин"]
+            ],
+            footnote: "Высоконадёжные одноплатные ПК для встраиваемых систем."
+        },
+        ethernet: {
+            title: "🌐 Коммутаторы Ethernet",
+            headers: ["Модуль", "Назначение", "Порты", "Конструктив"],
+            rows: [
+                ["ESW-104", "Неуправляемый 100Мбит", "8x10/100BaseT/TX", "PC/104"],
+                ["ESW-6U", "Управляемый/неуправляемый", "до 16 (оптика/медь)", "Евромеханика 6U (VME)"],
+                ["ESP-BOX", "Управляемый гигабитный", "до 24 портов", "Герметичный корпус"],
+                ["ERP-XMC", "Управляемый коммутатор", "16x1GbE + 2x10G", "XMC, 6U"],
+                ["EINJ-BOX", "Инжектор PoE+", "10/100/1000BaseT", "Герметичный корпус"]
+            ],
+            footnote: "Коммутаторы для промышленных сетей Ethernet."
+        },
+        rs232: {
+            title: "🔌 RS232 / RS485 / RS422",
+            headers: ["Плата / Модуль", "Назначение", "Интерфейсы", "Конструктив"],
+            rows: [
+                ["KI-485", "Преобразователь RS232 – RS485", "RS232, RS485", "-"],
+                ["RS-PC104", "6‑портовый модуль", "RS232, RS422A/485", "PC/104"],
+                ["RS-104PCI", "8‑портовый модуль", "RS232, RS422A/485", "PC/104 / PC/104+"]
+            ],
+            footnote: "Мультипортовые последовательные интерфейсы."
+        },
+        io: {
+            title: "⚡ Платы ввода/вывода и разовых команд",
+            headers: ["Плата", "Шина", "Каналов В/В", "Примечание"],
+            rows: [
+                ["МD64-PCI", "PCI", "32/32", "дискретные каналы ГОСТ 18977-79"],
+                ["МРК-104", "ISA", "32/32", "PC/104"],
+                ["DD64-PCI", "PCI", "64", "ЦАП/АЦП, гальваническая развязка"],
+                ["PC104-DD64", "PC/104", "64", "дискретные + АЦП/ЦАП"]
+            ],
+            footnote: "Модули дискретного ввода/вывода."
+        },
+        resolver: {
+            title: "📍 Резольверы (СКВТ)",
+            headers: ["Плата", "Назначение"],
+            rows: [
+                ["SD-PC", "Двухканальная система сбора от датчиков угла"],
+                ["SD-BV", "16‑канальная система сбора от СКВТ"],
+                ["DS-BV-2", "Двухканальный модуль выдачи СКВТ"]
+            ],
+            footnote: "Системы сбора/выдачи сигналов вращающихся трансформаторов."
+        },
+        indicators: {
+            title: "🖥️ Индикаторы и многофункциональные терминалы",
+            headers: ["Исполнение", "Диагональ / Характеристика", "Разрешение / примечание"],
+            rows: [
+                ["ИКЦ-55", "55 мм линза, 60x75 мм поле", "1024x1280"],
+                ["ИКЦ-17", "17 мм линза", "1024x1280"],
+                ["ММФТ-5", "5 дюймов", "640x640"],
+                ["ММФТ-6", "6 дюймов", "1024x768"],
+                ["ММФТ-8", "8 дюймов", "768x768"],
+                ["ММФТ-10", "10 дюймов", "1024x768"],
+                ["ММФТ-12", "12 дюймов", "1280x800"],
+                ["ММФТ-15Ш", "15 дюймов широкий", "1920x1200"],
+                ["ММФТ-25Ш", "25 дюймов широкий", "2560x1080"]
+            ],
+            footnote: "Коллиматорные индикаторы и мультимедийные терминалы."
+        },
+        accessories: {
+            title: "🔌 Аксессуары, кабели, гермопереходники",
+            headers: ["Категория", "Наименование", "Особенности"],
+            rows: [
+                ["Индикаторы коллиматорные", "ИКЦ-55 / ИКЦ-17", "разрешение 1024x1280"],
+                ["Многофункц. терминалы", "ММФТ‑5 … ММФТ‑25Ш", "5″…25″"],
+                ["Коробки соединительные", "КСТ2, КСР2", "до 4 абонентов"],
+                ["Фрагменты кабелей", "ФД, ФКР, ФТ, ФРЛ, ФТДЛ", "кабель КВСФ-75"],
+                ["Гермопереходники", "ГП-СРТ-75, ГП-СРТ-75-01", "розетка–розетка / розетка–вилка"],
+                ["Заглушки / нагрузка", "АТШ, АТЛ, АРШ, АРЛ", "75 Ом, 3 кОм"],
+                ["Лабораторные наборы", "ЛН1-2D, ЛН1-3Р", "подключение к осциллографу"],
+                ["Устройства дистанц. переключения", "УДПЛ, УДПШ", "92x52x25 мм"],
+                ["Источники питания", "SPS1041, PWR104-27, PWR_LT", "PC/104, евромеханика"],
+                ["Аналоговые приемопередатчики", "VL-1N, EL-12R, EL-15N", "оптические"]
+            ],
+            footnote: "Кабельная продукция и пассивные компоненты."
+        }
+    };
+
+    function renderSection(sectionId) {
+        const data = sectionsCatalog[sectionId];
+        if (!data) return;
+        document.getElementById("dynamicTitle").innerHTML = data.title;
+        document.getElementById("dynamicFootnote").innerHTML = data.footnote;
+        const wrapper = document.getElementById("dynamicTableWrapper");
+        let tableHtml = '<div class="table-wrapper"><table><thead><tr>';
+        data.headers.forEach(header => { tableHtml += `<th>${header}</th>`; });
+        tableHtml += '</tr></thead><tbody>';
+        data.rows.forEach(row => {
+            tableHtml += '<tr>';
+            row.forEach(cell => { tableHtml += `<td>${cell}</td>`; });
+            tableHtml += '</tr>';
+        });
+        tableHtml += '</tbody></table></div>';
+        wrapper.innerHTML = tableHtml;
+    }
+
+    function setActiveMenu(sectionId) {
+        document.querySelectorAll('.cat-link').forEach(link => {
+            const linkSection = link.getAttribute('data-section');
+            if (linkSection === sectionId) link.classList.add('active-section');
+            else link.classList.remove('active-section');
+        });
+    }
+
+    const navItems = document.querySelectorAll('.cat-link');
+    navItems.forEach(item => {
+        item.addEventListener('mouseenter', () => {
+            const sectionId = item.getAttribute('data-section');
+            if (sectionId && sectionsCatalog[sectionId]) {
+                renderSection(sectionId);
+                setActiveMenu(sectionId);
+            }
+        });
+    });
+
+    renderSection('mil1553');
+    setActiveMenu('mil1553');
+</script>
+</body>
+</html>
